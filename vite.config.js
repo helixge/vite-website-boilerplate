@@ -24,6 +24,10 @@ export default defineConfig(({ mode }) => {
       preprocessorOptions: {
         scss: {
           includePaths: [resolve(__dirname, 'node_modules')],
+          // Bootstrap 5.3 still uses @import and deprecated Sass APIs. Keep them,
+          // but don't reprint those dependency warnings on every compile.
+          quietDeps: true,
+          silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
         },
       },
     },
@@ -41,31 +45,12 @@ export default defineConfig(({ mode }) => {
         },
         
         output: {
-          // Place assets in their respective folders  
-          entryFileNames: (chunkInfo) => {
-            // Check both the facadeModuleId and the module graph to find the actual entry file
-            if (chunkInfo.facadeModuleId) {
-              const modulePath = chunkInfo.facadeModuleId.replace(/\\/g, '/');
-              if (modulePath.includes('/entries/pre.js')) {
-                return 'm/js/pre.min.js';
-              }
-              if (modulePath.includes('/entries/post.js')) {
-                return 'm/js/post.min.js';
-              }
-            }
-            // Check the modules in the chunk to find entry files
-            if (chunkInfo.moduleIds) {
-              const hasPreEntry = chunkInfo.moduleIds.some(id => id.includes('/entries/pre.js') || id.includes('\\entries\\pre.js'));
-              const hasPostEntry = chunkInfo.moduleIds.some(id => id.includes('/entries/post.js') || id.includes('\\entries\\post.js'));
-              if (hasPreEntry) return 'm/js/pre.min.js';
-              if (hasPostEntry) return 'm/js/post.min.js';
-            }
-            // Fallback to default naming
-            return 'm/js/[name].min.js';
-          },
+          // Input keys are "pre" and "post", so this writes m/js/pre.min.js and m/js/post.min.js
+          entryFileNames: 'm/js/[name].min.js',
           chunkFileNames: 'm/js/[name].min.js',
           assetFileNames: (assetInfo) => {
-            if (assetInfo.name.endsWith('.css')) {
+            const assetName = assetInfo.names?.[0] ?? assetInfo.name ?? '';
+            if (assetName.endsWith('.css')) {
               return 'm/css/site.min[extname]';
             }
             return 'm/assets/[name][extname]';

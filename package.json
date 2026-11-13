@@ -7,10 +7,10 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "html": "node build-tools/build-html.js",
-    "html:watch": "node build-tools/watch-html.js",
+    "html:watch": "cross-env DEV_SERVER=1 node build-tools/watch-html.js",
     "html:prod": "cross-env BUILD_MODE=production node build-tools/build-html.js",
     "copy:dist": "node build-tools/copy-to-dist.js",
-    "dev": "npm run html && vite",
+    "dev": "cross-env DEV_SERVER=1 npm run html && vite",
     "dev:watch": "concurrently \"npm run html:watch\" \"vite\"",
     "build": "npm run build:prod",
     "build:dev": "npm run html && vite build --mode development && npm run copy:dist",

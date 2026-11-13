@@ -134,8 +134,10 @@ function buildTemplate(templatePath) {
     
     writeFileSync(outputPath, finalHtml, 'utf8');
     console.log(`  ✓ Generated: ${filename}.html (using ${layoutName} layout)`);
+    return true;
   } catch (error) {
     console.error(`  ✗ Error building ${filename}:`, error.message);
+    return false;
   }
 }
 
@@ -153,7 +155,13 @@ const templates = findTemplates(templatesDir);
 if (templates.length === 0) {
   console.log('  ⚠️  No .hbs templates found in', templatesDir);
 } else {
-  templates.forEach(buildTemplate);
+  const failed = templates.filter((template) => !buildTemplate(template)).length;
+
+  if (failed > 0) {
+    console.error(`\n✗ ${failed} template(s) failed\n`);
+    process.exit(1);
+  }
+
   console.log(`\n✅ Built ${templates.length} template(s)\n`);
 }
 

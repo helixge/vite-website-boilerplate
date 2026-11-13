@@ -119,7 +119,9 @@ vite-website-boilerplate/
 <html lang="{{lang}}">
 <head>
     <title>{{pageTitle}} - {{siteName}}</title>
+    {{#if cssPath}}
     <link rel="stylesheet" href="{{cssPath}}" />
+    {{/if}}
     <script type="module" src="{{preJsPath}}"></script>
 </head>
 <body class="{{pageCssClass}}">
@@ -171,8 +173,9 @@ export default {
     siteName: 'My Website',
     year: new Date().getFullYear(),
     buildTime: new Date().toISOString(),
-    // Paths auto-switch between dev and production
-    cssPath: isProd ? './m/css/site.min.css' : '/m/_scss/site.min.scss',
+    // Empty on the Vite dev server (pre.js imports the CSS).
+    // Relative in production, absolute SCSS path in static dev builds.
+    cssPath: isDevServer ? '' : (isProd ? './m/css/site.min.css' : '/m/_scss/site.min.scss'),
     preJsPath: isProd ? './m/js/pre.min.js' : '/m/js/entries/pre.js',
     postJsPath: isProd ? './m/js/post.min.js' : '/m/js/entries/post.js',
   },
@@ -284,20 +287,9 @@ Upload the entire `dist/` folder to:
 
 ### Using Menu Partial
 
-The menu partial exists but isn't included by default. To use it:
+The header already includes the menu partial. The page template owns the single `h1`; the header logo is a link.
 
-**Edit** `m/_templates/shared/layouts/master.hbs`:
-
-```handlebars
-<body class="{{pageCssClass}}">
-    {{> header}}
-    {{> menu}}  <!-- Add this line -->
-    
-    <main class="main">
-        {{{body}}}
-    </main>
-    ...
-```
+Edit items in `m/_templates/template-data.js` (`menu.menuItems`). The partial is `m/_templates/shared/components/menu.hbs`, pulled in from `header.hbs`.
 
 ### SCSS Structure
 
@@ -312,11 +304,11 @@ m/_scss/
 
 ### Vue Integration
 
-The Vue structure is ready but empty:
+`m/js/app/vue/app.js` loads with the post bundle and mounts only when the page has `<div id="app"></div>`. It uses the Vue build already exposed by `pre.js`.
 
 ```
 m/js/app/vue/
-├── app.js            # Main Vue app
+├── app.js            # Optional mount when #app exists
 ├── components/       # Vue components
 ├── directives/       # Custom directives
 ├── filters/          # Filters/composables
@@ -341,8 +333,9 @@ npm run build
 
 ### Paths not working
 
-- Development: Uses absolute paths (`/m/...`)
-- Production: Uses relative paths (`./m/...`)
+- `npm run dev`: no stylesheet `<link>`. CSS comes from the `pre.js` import so Vite can hot-reload it.
+- `npm run build:dev`: absolute paths (`/m/...`)
+- `npm run build`: relative paths (`./m/...`)
 - Always use `npm run build` for deployment builds
 
 ## 📄 License
