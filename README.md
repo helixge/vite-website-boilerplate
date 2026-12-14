@@ -6,7 +6,7 @@ A minimal, production-ready static website boilerplate with Vite, Handlebars tem
 
 - ⚡ **Vite** - Lightning-fast HMR and optimized builds
 - 📝 **Handlebars** - Template inheritance with layouts and partials
-- 🎨 **SCSS** - Modular architecture with Bootstrap 5
+- 🎨 **SCSS** - Modular architecture
 - 🖼️ **Vue 3** - Ready for interactive components
 - 📦 **Smart Bundling** - Pre/post load splitting
 - 🔄 **Auto-rebuild** - Templates regenerate on save
@@ -118,10 +118,13 @@ vite-website-boilerplate/
 <!DOCTYPE html>
 <html lang="{{lang}}">
 <head>
+    <meta charset="utf-8" />
+    <script>document.documentElement.classList.add('js')</script>
     <title>{{pageTitle}} - {{siteName}}</title>
-    {{#if cssPath}}
-    <link rel="stylesheet" href="{{cssPath}}" />
+    {{#if fontPreloadPath}}
+    <link rel="preload" href="{{fontPreloadPath}}" as="font" type="font/woff2" crossorigin />
     {{/if}}
+    <link rel="stylesheet" href="{{cssPath}}" />
     <script type="module" src="{{preJsPath}}"></script>
 </head>
 <body class="{{pageCssClass}}">
@@ -173,16 +176,17 @@ export default {
     siteName: 'My Website',
     year: new Date().getFullYear(),
     buildTime: new Date().toISOString(),
-    // Empty on the Vite dev server (pre.js imports the CSS).
-    // Relative in production, absolute SCSS path in static dev builds.
-    cssPath: isDevServer ? '' : (isProd ? './m/css/site.min.css' : '/m/_scss/site.min.scss'),
+    // Relative CSS in production. In dev, ?direct makes Vite return CSS
+    // for the link so the first paint is styled.
+    cssPath: isProd ? './m/css/site.min.css' : '/m/_scss/site.min.scss?direct',
+    fontPreloadPath: '',
     preJsPath: isProd ? './m/js/pre.min.js' : '/m/js/entries/pre.js',
     postJsPath: isProd ? './m/js/post.min.js' : '/m/js/entries/post.js',
   },
   
   menu: {
     menuItems: [
-      { label: 'Home', url: '/', active: true },
+      { label: 'Home', url: 'index.html' },
     ],
   },
   
@@ -217,7 +221,6 @@ window.Package = Package;
 ### Current Libraries
 
 **Included:**
-- Bootstrap 5.3.8
 - Vue 3.5.25
 - Axios
 - Swiper 12.0.3
@@ -238,7 +241,7 @@ dist/
 │   ├── css/
 │   │   └── site.min.css   # Compiled SCSS
 │   ├── js/
-│   │   ├── pre.min.js     # Bootstrap, Vue, Swiper, Axios
+│   │   ├── pre.min.js     # Vue, Swiper, Axios
 │   │   └── post.min.js    # Post-load scripts
 │   ├── f/                  # Fonts (copied)
 │   ├── i/                  # Images (copied, excluding _svg)
@@ -333,14 +336,14 @@ npm run build
 
 ### Paths not working
 
-- `npm run dev`: no stylesheet `<link>`. CSS comes from the `pre.js` import so Vite can hot-reload it.
+- `npm run dev`: the page links `/m/_scss/site.min.scss?direct`. Vite serves that as CSS, and strips the same import from `pre.js` so styles are not applied twice.
 - `npm run build:dev`: absolute paths (`/m/...`)
-- `npm run build`: relative paths (`./m/...`)
+- `npm run build`: relative paths (`./m/...`), including font and image URLs inside the CSS
 - Always use `npm run build` for deployment builds
 
 ## 📄 License
 
-MIT License - See [LICENSE](./LICENSE) file for details.
+ISC License.
 
 ---
 

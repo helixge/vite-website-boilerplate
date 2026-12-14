@@ -2,14 +2,28 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons';
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const isProd = mode === 'production';
 
   return {
+    // Production CSS and JS sit in m/, and the site is not always the
+    // domain root. A relative base keeps font and image URLs beside those files.
+    base: command === 'build' ? './' : '/',
     root: '.',
     publicDir: false, // Static assets (m/f, m/i, m/u) handled by build script
     
     plugins: [
+      {
+        name: 'site-css-from-html-in-dev',
+        apply: 'serve',
+        transform(code, id) {
+          const file = id.split('?')[0].replaceAll('\\', '/');
+          if (!file.endsWith('/m/js/entries/pre.js')) {
+            return null;
+          }
+          return code.replace("import '../../_scss/site.min.scss';\n", '');
+        },
+      },
       // SVG sprite generation
       createSvgIconsPlugin({
         iconDirs: [resolve(process.cwd(), 'm/i/_svg')],
@@ -24,10 +38,9 @@ export default defineConfig(({ mode }) => {
       preprocessorOptions: {
         scss: {
           includePaths: [resolve(__dirname, 'node_modules')],
-          // Bootstrap 5.3 still uses @import and deprecated Sass APIs. Keep them,
-          // but don't reprint those dependency warnings on every compile.
+          // The starter still uses @import. Silence that deprecation.
           quietDeps: true,
-          silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'if-function'],
+          silenceDeprecations: ['import'],
         },
       },
     },

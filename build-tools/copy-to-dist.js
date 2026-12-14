@@ -74,7 +74,7 @@ htmlFiles.forEach(file => {
     
     // Transform references from source to built files
     content = content
-      .replace('/m/_scss/site.min.scss', '/m/css/site.min.css')
+      .replace('/m/_scss/site.min.scss?direct', '/m/css/site.min.css')
       .replace('/m/js/entries/pre.js', '/m/js/pre.min.js')
       .replace('/m/js/entries/post.js', '/m/js/post.min.js');
     

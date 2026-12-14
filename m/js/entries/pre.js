@@ -9,11 +9,9 @@
 //
 // EXAMPLES: Vue, Axios, Lodash, Moment.js (if critical)
 
-// Import SCSS (Vite will compile to CSS)
+// Imported so the production build emits dist/m/css/site.min.css.
+// The dev server strips this import; the page links the stylesheet directly.
 import '../../_scss/site.min.scss';
-
-// Bootstrap 5 (no jQuery required)
-import 'bootstrap';
 
 // Swiper - expose globally
 import Swiper from 'swiper/bundle';

@@ -18,22 +18,18 @@ const outputDir = rootDir;
 // TEMPLATE DATA
 // ============================================================================
 // Data is imported from: m/_templates/template-data.js
-// It's organized by component/layout:
-//   - layout.*   → Used in master.hbs
-//   - header.*   → Used in header.hbs
-//   - footer.*   → Used in footer.hbs
-//   - menu.*     → Used in menu.hbs
-//
+// Each plain-object group is flattened into one Handlebars context.
 // Edit template-data.js to modify component data.
 // ============================================================================
 
-// Flatten all data for Handlebars (it needs a single object)
-const globalData = {
-  ...templateData.layout,
-  ...templateData.header,
-  ...templateData.footer,
-  ...templateData.menu,
-};
+// Flatten every plain-object group so a new section in template-data.js
+// is available in templates without another edit here.
+const globalData = {};
+for (const value of Object.values(templateData)) {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    Object.assign(globalData, value);
+  }
+}
 
 // Register partials
 function registerPartials(dir) {
@@ -59,6 +55,7 @@ function registerPartials(dir) {
 Handlebars.registerHelper('uppercase', (str) => str.toUpperCase());
 Handlebars.registerHelper('lowercase', (str) => str.toLowerCase());
 Handlebars.registerHelper('year', () => new Date().getFullYear());
+Handlebars.registerHelper('eq', (a, b) => a === b);
 
 // Find all .hbs files in templates directory (not in subdirectories)
 function findTemplates(dir) {

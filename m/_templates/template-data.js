@@ -7,9 +7,10 @@
 
 // Determine if we're building for production
 const isProd = process.env.NODE_ENV === 'production' || process.env.BUILD_MODE === 'production';
-// Vite dev server injects CSS from pre.js. Leave the stylesheet link out there
-// so styles are not applied twice. Static builds still emit a real <link>.
-const isDevServer = process.env.DEV_SERVER === '1';
+// The dev server compiles this URL to CSS. It stays a stylesheet link so the
+// browser waits for it before painting. Importing it from a module script
+// applies it only after the first paint.
+const devStylesheet = '/m/_scss/site.min.scss?direct';
 
 export default {
   // ============================================================================
@@ -20,9 +21,10 @@ export default {
     siteName: 'My Website',
     year: new Date().getFullYear(),
     buildTime: new Date().toISOString(),
-    // Asset paths - relative in production, absolute in static dev builds.
-    // Empty during the Vite dev server; pre.js imports the stylesheet instead.
-    cssPath: isDevServer ? '' : (isProd ? './m/css/site.min.css' : '/m/_scss/site.min.scss'),
+    // Relative in production. In dev, a direct stylesheet link so the first paint is styled.
+    cssPath: isProd ? './m/css/site.min.css' : devStylesheet,
+    // Set to a woff2 URL to emit a preload. Empty leaves the tag out.
+    fontPreloadPath: '',
     preJsPath: isProd ? './m/js/pre.min.js' : '/m/js/entries/pre.js',
     postJsPath: isProd ? './m/js/post.min.js' : '/m/js/entries/post.js',
   },
@@ -42,7 +44,7 @@ export default {
   // ============================================================================
   menu: {
     menuItems: [
-      { label: 'Home', url: '/', active: true },
+      { label: 'Home', url: 'index.html' },
     ],
   },
 
