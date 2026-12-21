@@ -66,7 +66,13 @@ export default defineConfig(({ command, mode }) => {
             if (assetName.endsWith('.css')) {
               return 'm/css/site.min[extname]';
             }
-            return 'm/assets/[name][extname]';
+            // Keep fonts and images on their source paths (m/f, m/i, m/u).
+            // copy-to-dist already publishes those folders.
+            const originalFileName = assetInfo.originalFileNames?.[0] ?? assetInfo.originalFileName;
+            if (originalFileName) {
+              return originalFileName.replaceAll('\\', '/');
+            }
+            return assetName;
           },
           
           // Prevent vendor chunking and inline helpers
